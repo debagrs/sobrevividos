@@ -28,8 +28,9 @@ fonts/       Fraunces (títulos e texto curatorial), servida pelo próprio site;
 
 O conteúdo fica num bloco no início do `<script>` do `index.html`, marcado como `CONTEÚDO DA MOSTRA`:
 
-- `OBRAS`: desenhos do Ato II. Para cada um, preencha `autoria` e `obraDePartida`. Quando preenchidos, eles aparecem na legenda.
-- `ATLAS`: atlas do Ato III, com título, autoria, pergunta, trecho do texto crítico e até 7 imagens do painel.
+- `OBRAS`: desenhos do Ato II. Cada um tem `autoria` (quem desenhou), `descritoPor` (quem escreveu a descrição), `descricao` (o texto entregue) e `obraDePartida` (a obra descrita). Os campos preenchidos aparecem na legenda da cena, e a descrição abre em "Ler a descrição".
+- `PARES`: quem descreveu e quem desenhou. Quando o par tem desenho na sala, a linha vira link para a cena. Uma descrição sem desenho na sala pode entrar aqui com `descricao`.
+- `ATLAS`: atlas do Ato III, com título, autoria, texto, até 7 imagens do painel e, opcionalmente, `pergunta`, `link` e `rotuloLink`.
 - `PROJETOS`: projetos do Ato IV, com título, autoria, número do atlas de origem (`atlas: 1`), tipo, suporte (`digital` ou `analógico`), texto, imagens (a primeira é a principal) e um link opcional.
 - `PESSOAS`: retrato, nome e links de quem participou.
 - `PODCASTS`: episódios. Com `link` vazio, o episódio abre a pasta da disciplina.

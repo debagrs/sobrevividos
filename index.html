@@ -174,6 +174,35 @@ p{margin:0}
 .cena-cap .sem{color:var(--nevoa);font-style:italic}
 .cena-cap em{color:var(--nevoa)}
 .cena-dica{position:absolute;z-index:3;right:clamp(1rem,4vw,3rem);bottom:clamp(1.2rem,4vh,2.8rem);font:500 .66rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--nevoa)}
+.cena-txt{display:grid;gap:.2rem;justify-items:start}
+.cena-txt>p{background:#070a0fc4;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:.6rem .85rem;text-shadow:none}
+.palco>.vago{position:absolute;z-index:3;left:clamp(1rem,4vw,3rem);top:5rem;font:500 .62rem var(--mono);letter-spacing:.1em;text-transform:uppercase;background:var(--rubrica);color:var(--noite);padding:.25rem .45rem}
+.pano>.vago{position:absolute;right:.7rem;top:.5rem;z-index:2;font:500 .6rem var(--mono);letter-spacing:.1em;text-transform:uppercase;background:var(--rubrica);color:var(--noite);padding:.2rem .4rem}
+.cena-cap .pap{font:500 .6rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--nevoa);margin-right:.35rem}
+.cena-desc{text-shadow:none;max-width:min(46ch,80vw)}
+.cena-desc summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:.5rem;margin-top:.5rem;font:500 .66rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ouro)}
+.cena-desc summary::-webkit-details-marker{display:none}
+.cena-desc summary::before{content:"+";display:inline-grid;place-items:center;width:1.3rem;height:1.3rem;border:1px solid var(--ouro);border-radius:50%;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.cena-desc[open] summary::before{transform:rotate(45deg)}
+.cena-desc blockquote{margin:.6rem 0 0;max-height:40vh;overflow:auto;padding:.9rem 1.1rem;background:#070a0fef;border-left:2px solid var(--ouro);font:400 .84rem/1.65 var(--mono);color:var(--papel);animation:desdobra .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes desdobra{from{opacity:0;transform:translateY(8px);clip-path:inset(0 0 100% 0)}}
+.pares{margin-top:clamp(3rem,8vw,5rem)}
+.pares .eyebrow{margin-bottom:1rem}
+.pares-lista{list-style:none;margin:0;padding:0;columns:2 420px;column-gap:3rem;counter-reset:par}
+.pares-lista li{break-inside:avoid;border-bottom:1px solid var(--linha);counter-increment:par}
+.pares-lista a,.pares-lista .linha-par{display:grid;grid-template-columns:2rem 1fr auto 1fr;gap:.7rem;align-items:baseline;padding:.75rem .2rem;text-decoration:none;color:var(--papel);font-size:.92rem;transition:background .3s,padding .3s}
+.pares-lista a::before,.pares-lista .linha-par::before{content:counter(par,decimal-leading-zero);font:500 .66rem var(--mono);color:var(--rubrica)}
+.pares-lista .seta{color:var(--ouro);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.pares-lista .para{color:var(--nevoa)}
+.pares-lista a{grid-template-columns:2rem 1fr auto 1fr auto}
+.pares-lista a .ver{font:500 .62rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ouro);border:1px solid var(--ouro);padding:.15rem .4rem}
+.pares-lista a:hover,.pares-lista a:focus-visible{background:#d3ab5212;padding-left:.7rem}
+.pares-lista a:hover .seta,.pares-lista a:focus-visible .seta{transform:translateX(6px)}
+.pares-lista a:hover .para{color:var(--papel)}
+.pares-lista .cena-desc{margin:0 0 .8rem 2.7rem;max-width:none}
+.pares-lista .cena-desc blockquote{max-height:none;background:var(--painel)}
+@media(max-width:560px){.pares-lista a,.pares-lista .linha-par{grid-template-columns:1.6rem 1fr;row-gap:.1rem}.pares-lista .seta{display:none}.pares-lista .para,.pares-lista a .ver{grid-column:2}.pares-lista .para::before{content:"→ ";color:var(--ouro)}}
+
 .indice{margin-top:clamp(3rem,8vw,6rem)}
 .indice .eyebrow{margin-bottom:1.4rem}
 
@@ -431,6 +460,10 @@ dialog button:hover{border-color:var(--ouro);color:var(--ouro)}
       <p class="eyebrow"><b>Índice</b> · todos os desenhos</p>
       <div class="galeria" id="galeria"></div>
     </div>
+    <div class="pares">
+      <p class="eyebrow"><b>Pares</b> · quem descreveu, quem desenhou</p>
+      <ol class="pares-lista" id="pares"></ol>
+    </div>
   </div>
 </section>
 
@@ -543,58 +576,125 @@ dialog button:hover{border-color:var(--ouro);color:var(--ouro)}
 const AUDIO_CURADORIA = ""; // gravação da curadora lendo o texto, ex. "audio/curadoria.mp3". Vazio = voz do navegador
 const PASTA_PODCASTS = "https://drive.google.com/drive/folders/1hiylfanA_zHAY9gtMd0V8qlQrfW1I573";
 
-const OBRAS = [ // Ato II: desenhos da fase 02, Redesenhar. Preencha autoria e obraDePartida quando tiver
-  {img:"img/redesenho-01.jpg", w:1600, h:1111, autoria:"", obraDePartida:""},
-  {img:"img/redesenho-02.jpg", w:1208, h:1600, autoria:"", obraDePartida:""},
-  {img:"img/redesenho-03.jpg", w:1294, h:1286, autoria:"", obraDePartida:""},
-  {img:"img/redesenho-04.jpg", w:1071, h:1600, autoria:"", obraDePartida:""},
-  {img:"img/redesenho-05.jpg", w:1153, h:1600, autoria:"Gabrielli R", obraDePartida:""},
-  {img:"img/redesenho-06.jpg", w:1600, h:1094, autoria:"", obraDePartida:""},
-  {img:"img/redesenho-07.jpg", w:1600, h:1214, autoria:"", obraDePartida:""},
-  {img:"img/redesenho-08.jpg", w:1600, h:1085, autoria:"", obraDePartida:""},
-  {img:"img/redesenho-09.jpg", w:1600, h:1111, autoria:"", obraDePartida:""},
-  {img:"img/redesenho-10.jpg", w:1150, h:1600, autoria:"", obraDePartida:""},
-  {img:"img/redesenho-11.jpg", w:1202, h:1600, autoria:"", obraDePartida:""},
-  {img:"img/redesenho-12.jpg", w:1600, h:1162, autoria:"", obraDePartida:""},
-  {img:"img/redesenho-13.jpg", w:1600, h:1080, autoria:"", obraDePartida:""},
-  {img:"img/redesenho-14.jpg", w:1208, h:1600, autoria:"", obraDePartida:""},
-  {img:"img/redesenho-15.jpg", w:1600, h:1126, autoria:"", obraDePartida:""},
-  {img:"img/redesenho-16.jpg", w:1101, h:1600, autoria:"", obraDePartida:""},
-  {img:"img/redesenho-17.jpg", w:1600, h:1120, autoria:"", obraDePartida:""},
+const OBRAS = [ // Ato II: desenhos da fase 02, Redesenhar.
+  // autoria = quem desenhou · descritoPor = quem escreveu a descrição · descricao = o texto entregue · obraDePartida = a obra descrita
+  {img:"img/redesenho-01.jpg", w:1600, h:1111, autoria:"", descritoPor:"", descricao:"", obraDePartida:""},
+  {img:"img/redesenho-02.jpg", w:1208, h:1600, autoria:"", descritoPor:"", descricao:"", obraDePartida:""},
+  {img:"img/redesenho-03.jpg", w:1294, h:1286, autoria:"", descritoPor:"", descricao:"", obraDePartida:""},
+  {img:"img/redesenho-04.jpg", w:1071, h:1600, autoria:"", descritoPor:"", descricao:"", obraDePartida:""},
+  {img:"img/redesenho-05.jpg", w:1153, h:1600, autoria:"Gabrielli Rodrigues dos Santos", descritoPor:"Joao Pedro da Costa", descricao:"", obraDePartida:""},
+  {img:"img/redesenho-06.jpg", w:1600, h:1094, autoria:"", descritoPor:"", descricao:"", obraDePartida:""},
+  {img:"img/redesenho-07.jpg", w:1600, h:1214, autoria:"", descritoPor:"", descricao:"", obraDePartida:""},
+  {img:"img/redesenho-08.jpg", w:1600, h:1085, autoria:"", descritoPor:"", descricao:"", obraDePartida:""},
+  {img:"img/redesenho-09.jpg", w:1600, h:1111, autoria:"Giovana Maria Pizon Nunes", descritoPor:"Vithoria Viera Conte", descricao:"A obra retrata um rapaz debruçado sobre uma janela feita de pedras robustas com seus vértices gastos, esse rapaz está com a cabeça angulada para baixo soprando em um fino canudo uma bolha de sabão de tamanho médio, uma de suas mãos está apoiada na janela e serve de apoio para a mão que segura o canudo, esse rapaz possui cabelos médios e castanhos que estão presos por uma fita azul marinho, duas pequenas mechas cacheadas da franja estão soltas ao lado do rosto, suas roupas são uma blusa branca de tecido fluído por baixo de um casaco marrom com todos os botões fechados até a gola, esse casaco permite uma parte da blusa branca a ser vista nas mangas e gola, o casaco possui um rasgo na costura do ombro esquerdo que permite a visão da camisa branca. Ao lado esquerdo do rapaz no parapeito da janela um copo transparente com uma mistura bege para as bolas de sabão e um canudo. Do lado direito do rapaz há uma criança menor, essa criança não alcança a janela então só uma parte do seu rosto aparece, os olhos e nariz, essa criança usa um chapéu escuro com uma espécie de enfeite peludo em cima. No canto superior esquerdo da obra ramos de flores e folhas aparecem na volta da janela. O fundo do ambiente onde os rapazes se encontram é escuro.", obraDePartida:"Jean-Siméon Chardin, Bolhas de sabão (c. 1733–34)"},
+  {img:"img/redesenho-10.jpg", w:1150, h:1600, autoria:"", descritoPor:"", descricao:"", obraDePartida:""},
+  {img:"img/redesenho-11.jpg", w:1202, h:1600, autoria:"", descritoPor:"", descricao:"", obraDePartida:""},
+  {img:"img/redesenho-12.jpg", w:1600, h:1162, autoria:"Mariana Amaral de Lima Oliveira", descritoPor:"Alice Diniz Ceron", descricao:"É uma pintura enquadrada na horizontal da encosta de uma praia, suas cores são bem opacas e em tons pastéis, com pinceladas grandes e visíveis. É uma costa com uma faixa de areia não muito grande, que logo se transforma em grama. Apesar de ser uma faixa de areia pequena, na perspectiva retratada no quadro a areia ocupa o maior espaço. Na parte esquerda da obra está retratado o mar, em um azul claro opaco, que se mistura com o azul do céu. No céu, é possível ver algumas nuvens como se fossem 4 grandes rastros, em tons de cinza, branco e bege que estão localizadas na parte superior do quadro. Um pouco mais ao fundo na praia é possível ver uma pequena doca com um barquinho muito simples atracado nela. Ainda na doca, existem três pessoas nela, uma mulher vestida de branco, um homem com vestes pretas logo atrás dela e um homem segurando dois remos, estando atrás das outras duas pessoas. Na parte direita e inferior da tela, estão presentes algumas rochas na praia. No meio delas está um homem de cabelo curto e preto, olhando para o lado oposto ao da praia, com a cabeça apoiada em uma das mãos e uma expressão pensativa e melancólica. Bem ao fundo do cenário, de forma bem difusa e representada apenas com um tom de verde escuro, pode-se ver formações montanhosas. Em frente a essas montanhas existe uma singela casinha branca.", obraDePartida:"Edvard Munch, Melancolia (década de 1890)"},
+  {img:"img/redesenho-13.jpg", w:1600, h:1080, autoria:"", descritoPor:"", descricao:"", obraDePartida:""},
+  {img:"img/redesenho-14.jpg", w:1208, h:1600, autoria:"", descritoPor:"", descricao:"", obraDePartida:""},
+  {img:"img/redesenho-15.jpg", w:1600, h:1126, autoria:"", descritoPor:"", descricao:"", obraDePartida:""},
+  {img:"img/redesenho-16.jpg", w:1101, h:1600, autoria:"", descritoPor:"", descricao:"", obraDePartida:""},
+  {img:"img/redesenho-17.jpg", w:1600, h:1120, autoria:"", descritoPor:"", descricao:"", obraDePartida:""},
 ];
 
-const ATLAS = [ // Ato III: um item por atlas (individual ou dupla)
-  { titulo:"Título do atlas", autoria:"Nome da/o estudante ou dupla",
-    pergunta:"Qual forma, gesto ou questão se repete ao longo do tempo?",
-    texto:"Trecho do texto crítico que sustenta a montagem e liga teoria e prática.",
-    painel:["","","","","","",""] }, // imagens do painel (até 7 aparecem)
-  { titulo:"Título do atlas", autoria:"Nome da/o estudante ou dupla",
-    pergunta:"Como essa sobrevivência opera num objeto de design de hoje?",
-    texto:"Trecho do texto crítico que sustenta a montagem e liga teoria e prática.",
-    painel:["","","","","","",""] },
+const PARES = [ // Ato II: quem descreveu e quem desenhou. Um par com desenho na sala vira link para a cena
+  {descreve:"Alexandre Miranda Pinto", desenha:"Pietro Porto Santos Carvalho", descricao:"Uma obra com cores vibrantes, um homem pálido centralizado tendo metade do seu corpo (cintura pra cima) visível com suas mãos tapando os ouvidos e uma expressão assustada, com olhos arregalados e boca aberta. A forma desse homem se parece esquelética, tendo como cor de pele um amarelo acinzentado. O homem se encontra em cima de uma ponte com tons de marrom escuro, duas silhuetas de pessoas aparecem no fim dela. Por baixo dessa ponte atravessa um lago azul que, no seu limite, se encontra com um céu laranja no topo do desenho."},
+  {descreve:"Alice Diniz Ceron", desenha:"Mariana Amaral de Lima Oliveira"},
+  {descreve:"Alice Vargas Rodrigues Medina", desenha:"Leandra Quadros da Silva Borges"},
+  {descreve:"Ana Carolini dos Santos da Silva", desenha:"Mariana Almeida Pissinin"},
+  {descreve:"Anita Machado de Freitas", desenha:"Alice Vargas Rodrigues Medina"},
+  {descreve:"Gabrielli Rodrigues dos Santos", desenha:"Maria Clara Correa Lamberti"},
+  {descreve:"Giovana Maria Pizon Nunes", desenha:"Iasmin Castagna da Silva"},
+  {descreve:"Guilherme Santos Brites", desenha:"Maria Rita Benites Ribeiro"},
+  {descreve:"Iasmin Castagna da Silva", desenha:"Matheus Pinheiro Lima"},
+  {descreve:"Isabela de Melo Tenenbaum", desenha:"Paulo Roberto Dornellas Pereira"},
+  {descreve:"Joao Pedro da Costa", desenha:"Gabrielli Rodrigues dos Santos"},
+  {descreve:"Kael Rodrigues Viera", desenha:"Isabela de Melo Tenenbaum"},
+  {descreve:"Larissa Buchmann Xavier", desenha:"Guilherme Santos Brites"},
+  {descreve:"Leandra Quadros da Silva Borges", desenha:"Nicholas Bejarano Vieira"},
+  {descreve:"Lenna Ferreira Ribas", desenha:"Alexandre Miranda Pinto"},
+  {descreve:"Leonardo Silva Monteiro", desenha:"Anita Machado de Freitas"},
+  {descreve:"Luana Righi Boemo", desenha:"Ana Carolini dos Santos da Silva"},
+  {descreve:"Maria Clara Correa Lamberti", desenha:"Pedro Lima da Rosa"},
+  {descreve:"Maria Rita Benites Ribeiro", desenha:"Alice Diniz Ceron"},
+  {descreve:"Mariana Almeida Pissinin", desenha:"Larissa Buchmann Xavier"},
+  {descreve:"Mariana Amaral de Lima Oliveira", desenha:"Lenna Ferreira Ribas"},
+  {descreve:"Matheus Pinheiro Lima", desenha:"Ramon Nascimento Dill"},
+  {descreve:"Netaly Diesel Arend", desenha:"Leonardo Silva Monteiro"},
+  {descreve:"Nicholas Bejarano Vieira", desenha:"Pedro Henrique Oyarzabal Oliveira"},
+  {descreve:"Paulo Roberto Dornellas Pereira", desenha:"Vithoria Viera Conte"},
+  {descreve:"Pedro Henrique Oyarzabal Oliveira", desenha:"Netaly Diesel Arend"},
+  {descreve:"Pietro Porto Santos Carvalho", desenha:"Kael Rodrigues Viera", descricao:"A cena é bem aberta, na horizontal, como se a gente estivesse olhando meio de cima, tipo do alto de um morro. O que mais chama atenção é uma torre gigante bem no meio, puxando um pouco pra direita. Ela é meio arredondada, meio cônica, e vai afinando conforme sobe em direção ao céu. Ao redor dela tem uma rampa bem larga que vai subindo em espiral por uns 7 ou 8 andares, e cada andar é cheio de arcos repetidos, parecendo aquelas arcadas antigas de alvenaria. A base parece meio misturada com uma rocha ou morro natural. Dá pra notar que o lado esquerdo é feito com uma pedra mais clara, meio bege, e o lado direito é mais avermelhado, como se desse pra ver os tijolos por dentro. A torre toda parece meio torta, inclinada um pouco pra trás e pra direita, dando uma sensação de que é pesada demais e tá quase cedendo, com o topo meio inacabado sumindo no meio de umas nuvens cinzas. E nela tá rolando uma obra danada: tem andaimes de madeira pregados nas paredes, uns guindastes rústicos de madeira com roldanas e centenas de trabalhadores minúsculos espalhados pelas rampas, parecendo formigas.\n\nNo canto de baixo, bem na esquerda, tem um grupinho de pessoas num pedaço de terra que dá a noção do tamanho absurdo da torre: tem um cara com roupas nobres segurando uma espécie de cetro, cercado por soldados com lanças compridas. Na frente dele, alguns operários com roupas bem simples tão curvados ou quase deitados no chão em reverência, com blocos de pedra e ferramentas jogadas ao lado. Perto da torre, essas pessoas parecem minúsculas, não dão nem uma pontinha da altura dela. Ao redor e atrás da construção, a paisagem se divide em duas partes: do lado direito tem uma baía com água escura e um porto bem movimentado com vários barcos a vela atracados; do lado esquerdo tem uma cidade antiga cercada por muros, cheia de casinhas de telhado pontudo e campos verdes que vão até o horizonte. A iluminação é suave e vem de cima pela esquerda, deixando a torre em tons bem terrosos, ocres e avermelhados, enquanto o fundo contrasta com o azul da água, o verde dos campos e o céu acinzentado."},
+  {descreve:"Ramon Nascimento Dill", desenha:"Joao Pedro da Costa"},
+  {descreve:"Rebeca Escalante Peiter", desenha:"Monica Bauermann Dornellas"},
+  {descreve:"Vithoria Viera Conte", desenha:"Giovana Maria Pizon Nunes"},
+  {descreve:"Débora Aita Gasparetto", desenha:"Rebeca Escalante Peiter"},
+  {descreve:"Débora Aita Gasparetto", desenha:"Luana Righi Boemo"},
+];
+
+const ATLAS = [ // Ato III: um item por atlas. pergunta e link são opcionais; painel: até 7 imagens
+  { titulo:"Atlas Mnemosyne v2", autoria:"Pietro Porto Santos Carvalho", pergunta:"",
+    texto:"Uma constelação visual e repositório curatorial interativo. As obras se organizam em três eixos (Mnemosyne, Períodos & Movimentos, Qualidades & Conexões) e podem ser vistas em grade ou em constelação.",
+    link:"https://tbdfs.xyz/atlas/", rotuloLink:"Abrir o atlas", painel:["","","","","","",""] },
+  { titulo:"Atlas de RUÍDO", autoria:"Alice Vargas Rodrigues Medina", pergunta:"",
+    texto:"Painel montado no FigJam, com mais de uma centena de imagens, que deu origem ao vídeo experimental interativo RUÍDO.",
+    link:"https://www.figma.com/board/tkVhvGHELvPTDAxqvMPkOZ/Atlas?node-id=0-1&t=4cpl3nBJKgadhHOK-1", rotuloLink:"Abrir no FigJam", painel:["","","","","","",""] },
+  { titulo:"Jardins & Memórias", autoria:"Gabrielli Rodrigues dos Santos", pergunta:"",
+    texto:"Um atlas que une história da arte, botânica e matéria têxtil, com William Morris, Monet e Klimt, e transforma a memória visual das obras em gesto manual.",
+    link:"https://jardinsememorias.netlify.app", rotuloLink:"Abrir o atlas", painel:["","","","","","",""] },
 ];
 
 const PROJETOS = [ // Ato IV: projetos executados a partir dos atlas
   // atlas: número do atlas de origem na lista ATLAS (1, 2, ...). suporte: "digital" ou "analógico"
   // imagens: a primeira é a principal; até mais 3 aparecem embaixo. link: protótipo, vídeo ou portfólio (opcional)
-  { titulo:"Nome do projeto", autoria:"Nome da/o estudante ou dupla", atlas:1,
-    tipo:"Objeto", suporte:"analógico",
-    texto:"O que foi projetado, para quem, e qual imagem do atlas sobrevive nele.",
-    imagens:["","",""], link:"" },
-  { titulo:"Nome do projeto", autoria:"Nome da/o estudante ou dupla", atlas:2,
-    tipo:"Interface", suporte:"digital",
-    texto:"O que foi projetado, para quem, e qual imagem do atlas sobrevive nele.",
-    imagens:["","",""], link:"" },
+  { titulo:"RUÍDO", autoria:"Alice Vargas Rodrigues Medina", atlas:2,
+    tipo:"Vídeo experimental interativo", suporte:"digital",
+    texto:"Um vídeo em que quem assiste controla, uma a uma, as camadas da composição sonora: batimentos, respiração ofegante, chiado de rádio, fala invertida, glitch analógico.",
+    imagens:[""], link:"https://github.com/alicemedina-gif/RUIDO", rotuloLink:"Ver o projeto no GitHub" },
+  { titulo:"Blusão Jardim Suspenso", autoria:"Gabrielli Rodrigues dos Santos", atlas:3,
+    tipo:"Moda", suporte:"analógico",
+    texto:"Blusão oversized de tricô em ponto aberto, com crochê tridimensional e bordados botânicos feitos à mão, em algodão mercerizado, lã merino e mohair, numa paleta pastel.",
+    imagens:[""], link:"https://jardinsememorias.netlify.app", rotuloLink:"Ver a coleção" },
 ];
 
-const PESSOAS = [ // foto + nome + links
+const PESSOAS = [ // foto + nome + links. Para um retrato: foto:"img/pessoas/nome.jpg"
   { nome:"Débora Aita Gasparetto", papel:"Professora · curadoria", foto:"",
     links:[{rotulo:"Constelações",url:"https://constelacoes-gray.vercel.app/"},{rotulo:"Disciplina",url:"https://historiadaarte1-2026.vercel.app/"}] },
-  { nome:"Nome da/o estudante", papel:"Estudante", foto:"", links:[{rotulo:"Portfólio",url:"#pessoas"},{rotulo:"Instagram",url:"#pessoas"}] },
-  { nome:"Nome da/o estudante", papel:"Estudante", foto:"", links:[{rotulo:"Portfólio",url:"#pessoas"},{rotulo:"Behance",url:"#pessoas"}] },
-  { nome:"Nome da/o estudante", papel:"Estudante", foto:"", links:[{rotulo:"Portfólio",url:"#pessoas"}] },
-  { nome:"Nome da/o estudante", papel:"Estudante", foto:"", links:[{rotulo:"Portfólio",url:"#pessoas"}] },
-  { nome:"Nome da/o estudante", papel:"Estudante", foto:"", links:[{rotulo:"Portfólio",url:"#pessoas"}] },
+  { nome:"Alexandre Miranda Pinto", papel:"Estudante", foto:"", links:[] },
+  { nome:"Alice Diniz Ceron", papel:"Estudante", foto:"", links:[] },
+  { nome:"Alice Vargas Rodrigues Medina", papel:"Estudante", foto:"", links:[{rotulo:"RUÍDO",url:"https://github.com/alicemedina-gif/RUIDO"},{rotulo:"Atlas no FigJam",url:"https://www.figma.com/board/tkVhvGHELvPTDAxqvMPkOZ/Atlas?node-id=0-1&t=4cpl3nBJKgadhHOK-1"}] },
+  { nome:"Ana Carolini dos Santos da Silva", papel:"Estudante", foto:"", links:[] },
+  { nome:"Anita Machado de Freitas", papel:"Estudante", foto:"", links:[] },
+  { nome:"Bernardo de Anastacio Silveira", papel:"Estudante", foto:"", links:[] },
+  { nome:"Gabrielli Rodrigues dos Santos", papel:"Estudante", foto:"", links:[{rotulo:"Jardins & Memórias",url:"https://jardinsememorias.netlify.app"}] },
+  { nome:"Giovana Maria Pizon Nunes", papel:"Estudante", foto:"", links:[] },
+  { nome:"Guilherme Santos Brites", papel:"Estudante", foto:"", links:[] },
+  { nome:"Iasmin Castagna da Silva", papel:"Estudante", foto:"", links:[] },
+  { nome:"Isabela de Melo Tenenbaum", papel:"Estudante", foto:"", links:[] },
+  { nome:"Joao Pedro da Costa", papel:"Estudante", foto:"", links:[] },
+  { nome:"Kael Rodrigues Viera", papel:"Estudante", foto:"", links:[] },
+  { nome:"Larissa Buchmann Xavier", papel:"Estudante", foto:"", links:[] },
+  { nome:"Leandra Quadros da Silva Borges", papel:"Estudante", foto:"", links:[] },
+  { nome:"Lenna Ferreira Ribas", papel:"Estudante", foto:"", links:[] },
+  { nome:"Leonardo Silva Monteiro", papel:"Estudante", foto:"", links:[] },
+  { nome:"Luana Righi Boemo", papel:"Estudante", foto:"", links:[] },
+  { nome:"Lya Bonetti Medeiros", papel:"Estudante", foto:"", links:[] },
+  { nome:"Maria Clara Correa Lamberti", papel:"Estudante", foto:"", links:[] },
+  { nome:"Maria Rita Benites Ribeiro", papel:"Estudante", foto:"", links:[] },
+  { nome:"Mariana Almeida Pissinin", papel:"Estudante", foto:"", links:[] },
+  { nome:"Mariana Amaral de Lima Oliveira", papel:"Estudante", foto:"", links:[] },
+  { nome:"Matheus Pinheiro Lima", papel:"Estudante", foto:"", links:[] },
+  { nome:"Monica Bauermann Dornellas", papel:"Estudante", foto:"", links:[] },
+  { nome:"Netaly Diesel Arend", papel:"Estudante", foto:"", links:[] },
+  { nome:"Nicholas Bejarano Vieira", papel:"Estudante", foto:"", links:[] },
+  { nome:"Paulo Roberto Dornellas Pereira", papel:"Estudante", foto:"", links:[] },
+  { nome:"Pedro Henrique Oyarzabal Oliveira", papel:"Estudante", foto:"", links:[] },
+  { nome:"Pedro Lima da Rosa", papel:"Estudante", foto:"", links:[] },
+  { nome:"Pietro Porto Santos Carvalho", papel:"Estudante", foto:"", links:[{rotulo:"Atlas Mnemosyne v2",url:"https://tbdfs.xyz/atlas/"}] },
+  { nome:"Ramon Nascimento Dill", papel:"Estudante", foto:"", links:[] },
+  { nome:"Rebeca Escalante Peiter", papel:"Estudante", foto:"", links:[] },
+  { nome:"Rodolfo Vega dos Anjos", papel:"Estudante", foto:"", links:[] },
+  { nome:"Vithoria Viera Conte", papel:"Estudante", foto:"", links:[] },
 ];
 
 const PODCASTS = [ // link:"" abre a pasta; troque pelo link do arquivo de cada episódio
@@ -653,22 +753,35 @@ function cena({src, w, h, fundo, leg, alt, n, total, cap, id}){
     const sd = semente++, c1 = el("canvas"), c2 = el("canvas"); desenha(c1, sd); desenha(c2, sd);
     c2.dataset.seed = sd; c2.setAttribute("role","img"); c2.setAttribute("aria-label","Espaço reservado para "+leg); f.append(c1); b.append(c2);
   }
+  if (!src) pal.append(el("span","vago","imagem em breve"));
   pal.append(f, b, el("div","cena-cap",`<span class="cena-n">${n}<small>/ ${total}</small></span>${cap}`), el("span","cena-dica","clique para ampliar"));
   s.append(pal); return s;
 }
 const pad = k => String(k).padStart(2,"0");
 
+const desc = (t, rot="Ler a descrição") => t ? `<details class="cena-desc"><summary>${rot}</summary><blockquote>${esc(t).replace(/\n\n/g,"<br><br>")}</blockquote></details>` : "";
 OBRAS.forEach((o,i) => {
   const n = pad(i+1), leg = `Redesenho ${n}${o.autoria ? " · " + o.autoria : ""}`, mini = o.img.replace("img/","img/mini/");
   const alt = `Redesenho ${n}, desenho feito a partir de uma descrição${o.autoria ? ", por " + o.autoria : ""}`;
   const quem = o.autoria ? `<strong>${esc(o.autoria)}</strong>` : `<span class="sem">autoria a confirmar</span>`;
   $("#sala").append(cena({src:o.img, w:o.w, h:o.h, fundo:mini, leg, alt, n, total:pad(OBRAS.length), id:"redesenho-"+n,
-    cap:`<p>${quem}${o.obraDePartida ? `<br><em>a partir de ${esc(o.obraDePartida)}</em>` : ""}</p>`}));
+    cap:`<div class="cena-txt"><p><span class="pap">desenho</span> ${quem}${o.descritoPor ? `<br><span class="pap">descrição</span> ${esc(o.descritoPor)}` : ""}${o.obraDePartida ? `<br><span class="pap">obra de partida</span> <em>${esc(o.obraDePartida)}</em>` : ""}</p>${desc(o.descricao)}</div>`}));
   const f = el("figure","obra"); f.dataset.par = [.03,-.02,.04,-.03,.02,-.04][i%6];
   const a = el("a","moldura"); a.href = "#redesenho-"+n; a.setAttribute("aria-label","Ir para o redesenho "+n);
   const im = el("img"); im.src = mini; im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.width = Math.round(o.w*600/Math.max(o.w,o.h)); im.height = Math.round(o.h*600/Math.max(o.w,o.h));
   a.append(im); f.append(a, el("figcaption","",`<span class="eyebrow"><b>${n}</b></span> ${quem}`));
   $("#galeria").append(f);
+});
+
+/* pares: quem descreveu, quem desenhou */
+PARES.forEach(pr => {
+  const k = OBRAS.findIndex(o => o.autoria === pr.desenha && o.descritoPor === pr.descreve);
+  const li = el("li", k >= 0 ? "tem" : "");
+  const miolo = `<span class="de">${esc(pr.descreve)}</span><span class="seta" aria-hidden="true">→</span><span class="para">${esc(pr.desenha)}</span>`;
+  if (k >= 0) { const a = el("a","",miolo + `<span class="ver">desenho ${pad(k+1)}</span>`); a.href = "#redesenho-" + pad(k+1); li.append(a); }
+  else li.innerHTML = `<div class="linha-par">${miolo}</div>`;
+  if (pr.descricao && k < 0) li.insertAdjacentHTML("beforeend", desc(pr.descricao, "Ler a descrição · desenho ainda não está na sala"));
+  $("#pares").append(li);
 });
 
 /* Ato III: posições das imagens no pano (left, top, width, proporção, profundidade) */
@@ -679,8 +792,10 @@ ATLAS.forEach((t,i) => {
   t.painel.slice(0,7).forEach((img,k) => { const [l,tp,w,ar,dp] = POS[k];
     const q = quadro(img, `${t.titulo}, imagem ${k+1}`, `left:${l}%;top:${tp}%;width:${w}%;aspect-ratio:${ar}`);
     q.dataset.par = dp; q.querySelector(".dentro").removeAttribute("data-par"); q.querySelector(".vago")?.remove(); p.append(q); });
+  if (t.painel.every(x => !x)) p.append(el("span","vago","imagens do painel em breve"));
   a.id = "atlas-" + String(i+1).padStart(2,"0");
-  const f = el("div","ficha",`<p class="eyebrow"><b>Atlas ${String(i+1).padStart(2,"0")}</b> · ${esc(t.autoria)}</p><h4>${esc(t.titulo)}</h4><p class="perg">${esc(t.pergunta)}</p><p>${esc(t.texto)}</p>`);
+  const f = el("div","ficha",`<p class="eyebrow"><b>Atlas ${String(i+1).padStart(2,"0")}</b> · ${esc(t.autoria)}</p><h4>${esc(t.titulo)}</h4>${t.pergunta ? `<p class="perg">${esc(t.pergunta)}</p>` : ""}<p>${esc(t.texto)}</p>`);
+  if (t.link) { const l = el("a","btn fantasma",`${esc(t.rotuloLink || "Abrir o atlas")} <span aria-hidden="true">→</span>`); l.href = t.link; l.target = "_blank"; l.rel = "noopener"; f.append(l); }
   PROJETOS.forEach((pj,k) => { if (pj.atlas === i+1) { const l = el("a","fio-link",`Projeto: ${esc(pj.titulo)}`); l.href = "#projeto-" + String(k+1).padStart(2,"0"); f.append(l); } });
   a.append(p,f); $("#atlas").append(a);
 });
@@ -699,7 +814,7 @@ PROJETOS.forEach((pj,i) => {
   const t = el("div","proj-txt",`<p class="eyebrow"><b>Projeto ${n}</b> · ${esc(pj.autoria)}</p><h4>${esc(pj.titulo)}</h4>
     <p class="chips"><span class="chip">${esc(pj.tipo)}</span><span class="chip ${pj.suporte==="digital"?"d":""}">${esc(pj.suporte)}</span></p><p>${esc(pj.texto)}</p>`);
   if (at) { const l = el("a","fio-link",`Nasceu do Atlas ${an}: ${esc(at.titulo)}`); l.href = "#atlas-" + an; t.append(l); }
-  if (pj.link) { const l = el("a","btn fantasma","Ver o projeto <span aria-hidden=\"true\">→</span>"); l.href = pj.link; l.target = "_blank"; l.rel = "noopener"; t.append(l); }
+  if (pj.link) { const l = el("a","btn fantasma",`${esc(pj.rotuloLink || "Ver o projeto")} <span aria-hidden="true">→</span>`); l.href = pj.link; l.target = "_blank"; l.rel = "noopener"; t.append(l); }
   corpo.append(t); a.append(corpo); $("#projetos").append(a);
 });
 
@@ -713,7 +828,7 @@ PESSOAS.forEach(p => {
   const links = p.links.map(l => `<li><a href="${esc(l.url)}"${l.url.startsWith("http")?' target="_blank" rel="noopener"':""}>${esc(l.rotulo)}</a></li>`).join("");
   $("#gente").append(el("article","pessoa",`<div class="foto">${p.foto?`<img src="${esc(p.foto)}" alt="Retrato de ${esc(p.nome)}" loading="lazy">`:`<span aria-hidden="true">${ini}</span>`}</div><h4>${esc(p.nome)}</h4><p class="papel">${esc(p.papel)}</p><ul>${links}</ul>`));
 });
-if (PESSOAS.some(p => p.nome.startsWith("Nome d")) )
+if (PESSOAS.some(p => p.nome.startsWith("Nome d")) || ATLAS.some(t => t.titulo === "Título do atlas"))
   $("#nota").innerHTML = "Os trabalhos, nomes e retratos marcados como <b>espaço reservado</b> são exemplos de estrutura. Para trocar, edite as listas <code>OBRAS</code>, <code>ATLAS</code>, <code>PROJETOS</code> e <code>PESSOAS</code> no início do script.";
 else $("#nota").remove();
 
